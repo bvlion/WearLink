@@ -55,6 +55,7 @@ internal fun MaterialScope.linkContentLayout(
     0 -> text(
       context.getString(R.string.tile_empty_message).layoutString,
       typography = Typography.BODY_MEDIUM,
+      color = colorScheme.onSurface,
       maxLines = 3,
     )
     1 -> requestButton(requests[0])

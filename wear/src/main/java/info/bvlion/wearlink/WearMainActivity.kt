@@ -12,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,6 +32,7 @@ import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
@@ -253,7 +255,7 @@ private fun LocalNetworkAccessExplanation(
   ScreenScaffold(
     scrollState = listState,
     edgeButton = {
-      EdgeButton(onClick = onGrant) {
+      EdgeButton(onClick = onGrant, buttonSize = EdgeButtonSize.Medium) {
         Text(stringResource(R.string.local_network_access_grant))
       }
     },
@@ -280,7 +282,7 @@ private fun LocalNetworkAccessExplanation(
           text = stringResource(R.string.local_network_access_description),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.fillMaxWidth(),
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
       }
       item {
@@ -320,7 +322,8 @@ private fun PhoneStatusExplanation(
     scrollState = listState,
     edgeButton = {
       if (showOpenPlayStore) {
-        EdgeButton(onClick = onOpenPlayStore) {
+        // Large より小さいと、小さい画面で文言が省略される
+        EdgeButton(onClick = onOpenPlayStore, buttonSize = EdgeButtonSize.Large) {
           Text(stringResource(R.string.phone_status_open_play))
         }
       } else {
@@ -352,7 +355,7 @@ private fun PhoneStatusExplanation(
           text = stringResource(descriptionRes),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.fillMaxWidth(),
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
       }
       if (showOpenPlayStore) {
