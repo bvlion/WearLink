@@ -10,14 +10,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -26,15 +24,23 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.Chip
-import androidx.wear.compose.material.ChipDefaults
-import androidx.wear.compose.material.CompactChip
-import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.PositionIndicator
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CompactButton
+import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.FilledTonalButton
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.ListHeaderDefaults
+import androidx.wear.compose.material3.ListSubHeader
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.tooling.preview.devices.WearDevices
 import info.bvlion.wearlink.data.AppConstants
 import info.bvlion.wearlink.data.AppConstants.PhoneConnectionStatus
@@ -117,7 +123,7 @@ fun WearApp(
   val showLocalNetworkAccessExplanationState = rememberSaveable { mutableStateOf(false) }
   val phoneGuidanceState = rememberSaveable { mutableStateOf<PhoneConnectionStatus?>(null) }
 
-  WearLinkTheme {
+  WearLinkScreen {
     when {
       showLocalNetworkAccessExplanationState.value -> {
         BackHandler {
@@ -151,62 +157,73 @@ fun WearApp(
 }
 
 @Composable
+private fun WearLinkScreen(content: @Composable () -> Unit) {
+  WearLinkTheme {
+    AppScaffold {
+      content()
+    }
+  }
+}
+
+@Composable
 private fun WearMainScreen(
   isLocalNetworkPermissionGranted: Boolean,
   onRequestLocalNetworkPermission: () -> Unit,
   onOpenPhone: () -> Unit,
 ) {
-  val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
-  Scaffold(
-    modifier = Modifier.fillMaxSize(),
-    positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
-  ) {
-    ScalingLazyColumn(
+  val listState = rememberTransformingLazyColumnState()
+  val transformationSpec = rememberTransformationSpec()
+  ScreenScaffold(scrollState = listState) { contentPadding ->
+    TransformingLazyColumn(
       state = listState,
-      autoCentering = null,
-      contentPadding = PaddingValues(horizontal = 10.dp, vertical = 24.dp),
-      modifier = Modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colors.background),
+      contentPadding = contentPadding,
+      horizontalAlignment = Alignment.CenterHorizontally,
+      modifier = Modifier.fillMaxSize(),
     ) {
       item {
-        Text(
-          text = stringResource(info.bvlion.wearlink.shared.R.string.app_name),
-          style = MaterialTheme.typography.caption1,
-          color = MaterialTheme.colors.onSurface.copy(alpha = 0.7f),
-          textAlign = TextAlign.Center,
-          modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)
-        )
+        ListHeader(
+          modifier = Modifier
+            .fillMaxWidth()
+            .transformedHeight(this, transformationSpec)
+            .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding, 0.dp),
+          transformation = SurfaceTransformation(transformationSpec),
+        ) {
+          Text(stringResource(info.bvlion.wearlink.shared.R.string.app_name))
+        }
       }
       item {
-        Chip(
+        Button(
           onClick = onOpenPhone,
+          modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+          transformation = SurfaceTransformation(transformationSpec),
           label = { Text(stringResource(R.string.main_launch_mobile)) },
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         )
       }
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
         item {
-          Text(
-            text = stringResource(R.string.local_network_access),
-            style = MaterialTheme.typography.caption1,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 4.dp)
-          )
+          ListSubHeader(
+            modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+            transformation = SurfaceTransformation(transformationSpec),
+          ) {
+            Text(stringResource(R.string.local_network_access))
+          }
         }
         item {
           if (isLocalNetworkPermissionGranted) {
-            CompactChip(
+            CompactButton(
               onClick = {},
               enabled = false,
-              colors = ChipDefaults.secondaryChipColors(),
+              colors = ButtonDefaults.filledTonalButtonColors(),
+              modifier = Modifier.transformedHeight(this, transformationSpec),
+              transformation = SurfaceTransformation(transformationSpec),
               label = { Text(stringResource(R.string.local_network_access_granted)) },
-              modifier = Modifier.padding(horizontal = 16.dp)
             )
           } else {
-            Chip(
+            Button(
               onClick = onRequestLocalNetworkPermission,
+              modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+              transformation = SurfaceTransformation(transformationSpec),
               label = { Text(stringResource(R.string.local_network_access_grant)) },
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             )
           }
         }
@@ -214,10 +231,12 @@ private fun WearMainScreen(
       item {
         Text(
           text = stringResource(R.string.menu_title_version, BuildConfig.VERSION_NAME),
-          style = MaterialTheme.typography.caption3,
-          color = MaterialTheme.colors.onSurface.copy(alpha = 0.6f),
+          style = MaterialTheme.typography.bodyExtraSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           textAlign = TextAlign.Center,
-          modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp)
+          modifier = Modifier
+            .fillMaxWidth()
+            .minimumVerticalContentPadding(0.dp, ListHeaderDefaults.minimumBottomListContentPadding),
         )
       }
     }
@@ -229,48 +248,47 @@ private fun LocalNetworkAccessExplanation(
   onGrant: () -> Unit,
   onBack: () -> Unit,
 ) {
-  val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
-  Scaffold(
-    modifier = Modifier.fillMaxSize(),
-    positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
-  ) {
-    ScalingLazyColumn(
+  val listState = rememberTransformingLazyColumnState()
+  val transformationSpec = rememberTransformationSpec()
+  ScreenScaffold(
+    scrollState = listState,
+    edgeButton = {
+      EdgeButton(onClick = onGrant) {
+        Text(stringResource(R.string.local_network_access_grant))
+      }
+    },
+  ) { contentPadding ->
+    TransformingLazyColumn(
       state = listState,
-      autoCentering = null,
-      contentPadding = PaddingValues(horizontal = 10.dp, vertical = 24.dp),
-      modifier = Modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colors.background),
+      contentPadding = contentPadding,
+      horizontalAlignment = Alignment.CenterHorizontally,
+      modifier = Modifier.fillMaxSize(),
     ) {
       item {
-        Text(
-          text = stringResource(R.string.local_network_access),
-          style = MaterialTheme.typography.caption1,
-          textAlign = TextAlign.Center,
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 4.dp)
-        )
+        ListHeader(
+          modifier = Modifier
+            .fillMaxWidth()
+            .transformedHeight(this, transformationSpec)
+            .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding, 0.dp),
+          transformation = SurfaceTransformation(transformationSpec),
+        ) {
+          Text(stringResource(R.string.local_network_access))
+        }
       }
       item {
         Text(
           text = stringResource(R.string.local_network_access_description),
-          style = MaterialTheme.typography.caption3,
-          color = MaterialTheme.colors.onSurface.copy(alpha = 0.7f),
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 6.dp)
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.fillMaxWidth(),
         )
       }
       item {
-        Chip(
-          onClick = onGrant,
-          label = { Text(stringResource(R.string.local_network_access_grant)) },
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-        )
-      }
-      item {
-        Chip(
+        FilledTonalButton(
           onClick = onBack,
-          colors = ChipDefaults.secondaryChipColors(),
+          modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+          transformation = SurfaceTransformation(transformationSpec),
           label = { Text(stringResource(R.string.local_network_access_back)) },
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 6.dp, bottom = 4.dp)
         )
       }
     }
@@ -296,51 +314,56 @@ private fun PhoneStatusExplanation(
   // 未インストールと断定できるときだけ、行動につながる Play Store 導線を出す
   val showOpenPlayStore = status == PhoneConnectionStatus.MOBILE_APP_MISSING
 
-  val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
-  Scaffold(
-    modifier = Modifier.fillMaxSize(),
-    positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
-  ) {
-    ScalingLazyColumn(
+  val listState = rememberTransformingLazyColumnState()
+  val transformationSpec = rememberTransformationSpec()
+  ScreenScaffold(
+    scrollState = listState,
+    edgeButton = {
+      if (showOpenPlayStore) {
+        EdgeButton(onClick = onOpenPlayStore) {
+          Text(stringResource(R.string.phone_status_open_play))
+        }
+      } else {
+        EdgeButton(onClick = onBack, colors = ButtonDefaults.filledTonalButtonColors()) {
+          Text(stringResource(R.string.phone_status_back))
+        }
+      }
+    },
+  ) { contentPadding ->
+    TransformingLazyColumn(
       state = listState,
-      autoCentering = null,
-      contentPadding = PaddingValues(horizontal = 10.dp, vertical = 24.dp),
-      modifier = Modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colors.background),
+      contentPadding = contentPadding,
+      horizontalAlignment = Alignment.CenterHorizontally,
+      modifier = Modifier.fillMaxSize(),
     ) {
       item {
-        Text(
-          text = stringResource(titleRes),
-          style = MaterialTheme.typography.caption1,
-          textAlign = TextAlign.Center,
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 4.dp)
-        )
+        ListHeader(
+          modifier = Modifier
+            .fillMaxWidth()
+            .transformedHeight(this, transformationSpec)
+            .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding, 0.dp),
+          transformation = SurfaceTransformation(transformationSpec),
+        ) {
+          Text(stringResource(titleRes))
+        }
       }
       item {
         Text(
           text = stringResource(descriptionRes),
-          style = MaterialTheme.typography.caption3,
-          color = MaterialTheme.colors.onSurface.copy(alpha = 0.7f),
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 6.dp)
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.fillMaxWidth(),
         )
       }
       if (showOpenPlayStore) {
         item {
-          Chip(
-            onClick = onOpenPlayStore,
-            label = { Text(stringResource(R.string.phone_status_open_play)) },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+          FilledTonalButton(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+            transformation = SurfaceTransformation(transformationSpec),
+            label = { Text(stringResource(R.string.phone_status_back)) },
           )
         }
-      }
-      item {
-        Chip(
-          onClick = onBack,
-          colors = ChipDefaults.secondaryChipColors(),
-          label = { Text(stringResource(R.string.phone_status_back)) },
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 6.dp, bottom = 4.dp)
-        )
       }
     }
   }
@@ -454,7 +477,7 @@ fun WearAppJaGrantedLargeFontPreview() {
 )
 @Composable
 fun LocalNetworkAccessExplanationJaPreview() {
-  WearLinkTheme {
+  WearLinkScreen {
     LocalNetworkAccessExplanation(onGrant = {}, onBack = {})
   }
 }
@@ -467,7 +490,7 @@ fun LocalNetworkAccessExplanationJaPreview() {
 )
 @Composable
 fun LocalNetworkAccessExplanationEnPreview() {
-  WearLinkTheme {
+  WearLinkScreen {
     LocalNetworkAccessExplanation(onGrant = {}, onBack = {})
   }
 }
@@ -481,7 +504,7 @@ fun LocalNetworkAccessExplanationEnPreview() {
 )
 @Composable
 fun LocalNetworkAccessExplanationEnLargeFontPreview() {
-  WearLinkTheme {
+  WearLinkScreen {
     LocalNetworkAccessExplanation(onGrant = {}, onBack = {})
   }
 }
@@ -495,7 +518,7 @@ fun LocalNetworkAccessExplanationEnLargeFontPreview() {
 )
 @Composable
 fun LocalNetworkAccessExplanationJaLargeFontPreview() {
-  WearLinkTheme {
+  WearLinkScreen {
     LocalNetworkAccessExplanation(onGrant = {}, onBack = {})
   }
 }
@@ -508,7 +531,7 @@ fun LocalNetworkAccessExplanationJaLargeFontPreview() {
 )
 @Composable
 fun PhoneStatusExplanationAppRequiredJaPreview() {
-  WearLinkTheme {
+  WearLinkScreen {
     PhoneStatusExplanation(
       status = PhoneConnectionStatus.MOBILE_APP_MISSING,
       onOpenPlayStore = {}, onBack = {}
@@ -524,7 +547,7 @@ fun PhoneStatusExplanationAppRequiredJaPreview() {
 )
 @Composable
 fun PhoneStatusExplanationDisconnectedJaPreview() {
-  WearLinkTheme {
+  WearLinkScreen {
     PhoneStatusExplanation(
       status = PhoneConnectionStatus.PHONE_DISCONNECTED,
       onOpenPlayStore = {}, onBack = {}
@@ -541,7 +564,7 @@ fun PhoneStatusExplanationDisconnectedJaPreview() {
 )
 @Composable
 fun PhoneStatusExplanationUnknownJaLargeFontPreview() {
-  WearLinkTheme {
+  WearLinkScreen {
     PhoneStatusExplanation(
       status = PhoneConnectionStatus.UNKNOWN,
       onOpenPlayStore = {}, onBack = {}
@@ -557,7 +580,7 @@ fun PhoneStatusExplanationUnknownJaLargeFontPreview() {
 )
 @Composable
 fun PhoneStatusExplanationUnknownEnPreview() {
-  WearLinkTheme {
+  WearLinkScreen {
     PhoneStatusExplanation(
       status = PhoneConnectionStatus.UNKNOWN,
       onOpenPlayStore = {}, onBack = {}

@@ -4,7 +4,7 @@
 
   <string name="phone_playstore_opened">スマートフォンで Google Play を開きました</string>
   <string name="phone_playstore_open_failed">Google Play を開けませんでした</string>
-  <string name="phone_status_open_play">スマートフォンの Google Play を開く</string>
+  <string name="phone_status_open_play">Google Play を開く</string>
   <string name="phone_status_back">戻る</string>
   <string name="phone_app_required_title">スマートフォン版が必要です</string>
   <string name="phone_app_required_description">リクエストの作成・管理にはスマートフォン版 WearLink が必要です。ペアリングしたスマートフォンの Google Play から WearLink をインストールしてください。</string>
@@ -23,8 +23,6 @@
   <!-- execute -->
   <string name="execute_message">「%s」を実行しています…</string>
   <string name="execute_message_confirm">「%s」を実行しますか？</string>
-  <string name="execute_message_confirm_yes">はい</string>
-  <string name="execute_message_confirm_no">いいえ</string>
 
   <!-- service -->
   <string name="tiles_toast_synced">同期しました</string>

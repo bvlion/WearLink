@@ -5,12 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,16 +21,17 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
-import androidx.wear.compose.material.Button
-import androidx.wear.compose.material.CircularProgressIndicator
-import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.PositionIndicator
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
+import androidx.wear.compose.material3.AlertDialogContent
+import androidx.wear.compose.material3.AlertDialogDefaults
+import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.CircularProgressIndicatorDefaults
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ProgressIndicatorDefaults
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
 import androidx.wear.tooling.preview.devices.WearDevices
 import info.bvlion.wearlink.wear.R
 import info.bvlion.wearlink.ui.theme.WearLinkTheme
@@ -85,23 +82,21 @@ fun HttpExecute(title: String) {
   WearLinkTheme {
     val scrollState = rememberScrollState()
     val focusRequester = remember { FocusRequester() }
-    Scaffold(
-      modifier = Modifier.fillMaxSize(),
-      positionIndicator = { PositionIndicator(scrollState = scrollState) },
+    ScreenScaffold(
+      scrollState = scrollState,
+      modifier = Modifier.background(MaterialTheme.colorScheme.background),
     ) {
       Box(
-        modifier = Modifier
-          .fillMaxSize()
-          .background(MaterialTheme.colors.background),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
       ) {
         CircularProgressIndicator(
-          indicatorColor = MaterialTheme.colors.secondary,
-          trackColor = MaterialTheme.colors.onBackground.copy(alpha = 0.1f),
-          strokeWidth = 12.dp,
-          modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colors.background)
+          colors = ProgressIndicatorDefaults.colors(
+            indicatorColor = MaterialTheme.colorScheme.secondary,
+            trackColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f),
+          ),
+          strokeWidth = CircularProgressIndicatorDefaults.largeStrokeWidth,
+          modifier = Modifier.fillMaxSize()
         )
         Box(
           modifier = Modifier
@@ -116,8 +111,8 @@ fun HttpExecute(title: String) {
           contentAlignment = Alignment.Center
         ) {
           Text(
-            fontSize = 14.sp,
-            text = stringResource(R.string.execute_message, title)
+            text = stringResource(R.string.execute_message, title),
+            style = MaterialTheme.typography.bodyMedium,
           )
         }
       }
@@ -132,51 +127,18 @@ fun HttpExecuteConfirm(
   onFinish: () -> Unit = {}
 ) {
   WearLinkTheme {
-    val scrollState = rememberScrollState()
-    val focusRequester = remember { FocusRequester() }
-    Scaffold(
-      modifier = Modifier.fillMaxSize(),
-      positionIndicator = { PositionIndicator(scrollState = scrollState) },
-    ) {
-      Column(
-        modifier = Modifier
-          .fillMaxSize()
-          .background(MaterialTheme.colors.background)
-          .requestFocusOnHierarchyActive()
-          .rotaryScrollable(
-            behavior = RotaryScrollableDefaults.behavior(scrollState),
-            focusRequester = focusRequester,
-          )
-          .verticalScroll(scrollState)
-          .padding(start = 24.dp, top = 32.dp, end = 24.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.Center,
-      ) {
+    AlertDialogContent(
+      title = {
+        // 標準のタイトルは3行で省略されるため、長いリクエスト名も全文を出す
         Text(
-          fontSize = 14.sp,
-          text = stringResource(R.string.execute_message_confirm, title)
+          text = stringResource(R.string.execute_message_confirm, title),
+          maxLines = Int.MAX_VALUE,
         )
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-          horizontalArrangement = Arrangement.Center
-        ) {
-          Button(
-            onClick = onFinish,
-            modifier = Modifier.padding(end = 8.dp)
-          ) {
-            Text(
-              text = stringResource(R.string.execute_message_confirm_no),
-              fontSize = 12.sp,
-            )
-          }
-          Button(onClick = onExecute) {
-            Text(
-              text = stringResource(R.string.execute_message_confirm_yes),
-              fontSize = 12.sp,
-            )
-          }
-        }
-      }
-    }
+      },
+      confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = onExecute) },
+      dismissButton = { AlertDialogDefaults.DismissButton(onClick = onFinish) },
+      modifier = Modifier.background(MaterialTheme.colorScheme.background),
+    )
   }
 }
 
@@ -242,7 +204,7 @@ fun HttpExecuteConfirmEnLargeFontContinuousLongTitlePreview() {
 }
 
 // Wear OS公式の最大font scale(WearPreviewFontScalesのLargest = 1.24)で、
-// 丸型Buttonの日本語ラベル「いいえ」「はい」がクリップされていないかを確認する。
+// 本文と確認ボタンがクリップされていないかを確認する。
 @Preview(
   device = WearDevices.SMALL_ROUND,
   showSystemUi = true,
