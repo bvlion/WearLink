@@ -6,7 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -128,8 +130,9 @@ fun HttpExecuteConfirm(
 ) {
   WearLinkTheme {
     AlertDialogContent(
-      // title が先頭の項目だと、画面より長いときに途中から表示されるため、空の icon を先頭に置く
-      icon = {},
+      // title が先頭の項目だと、画面より長いときに途中から表示されるため、icon に余白を置く。
+      // 高さがないと、title の1行目が丸い画面の端で欠ける
+      icon = { Spacer(Modifier.height(8.dp)) },
       title = {
         // 標準のタイトルは3行で省略されるため、長いリクエスト名も全文を出す
         Text(
