@@ -32,6 +32,8 @@ internal fun MaterialScope.linkContentLayout(
         request.title.layoutString,
         typography = labelTypography,
         maxLines = 2,
+        // 大きい文字設定の小さい画面では入りきらないため、その場合に縮められる候補を渡す
+        incrementsForTypographySize = listOf(-1f, -2f, -3f),
       )
     },
     width = expand(),
