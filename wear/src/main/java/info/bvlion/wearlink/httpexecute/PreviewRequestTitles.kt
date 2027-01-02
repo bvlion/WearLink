@@ -1,0 +1,8 @@
+package info.bvlion.wearlink.httpexecute
+
+internal const val PREVIEW_LONG_REQUEST_TITLE =
+  "とても長いRequest名を表示するテストケース用サンプルタイトルです"
+
+// Google Playの指摘スクリーンショット相当: スペースを含まない連続した長い文字列。
+internal const val PREVIEW_LONG_REQUEST_TITLE_CONTINUOUS_EN =
+  "Maaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
