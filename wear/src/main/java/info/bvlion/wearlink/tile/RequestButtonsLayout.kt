@@ -16,17 +16,18 @@ import androidx.wear.protolayout.types.layoutString
 import info.bvlion.wearlink.data.RequestParams
 import info.bvlion.wearlink.wear.R
 
-internal fun MaterialScope.linkContentLayout(
+internal fun MaterialScope.requestButtonsLayout(
   context: Context,
   requests: List<RequestParams>,
-  requestClickableFactory: (RequestParams) -> ModifiersBuilders.Clickable,
+  requestClickable: (RequestParams) -> ModifiersBuilders.Clickable,
 ): LayoutElementBuilders.LayoutElement {
-  // 3・4件はボタンの幅と高さが半分になるため、2行入るように文字を一段小さくする
+  // 3・4件はボタンの幅が半分になり、縦に2つ並ぶボタンは高さも半分になる（3件の右側は高さが全体のまま）。
+  // 半分の高さのボタンにも2行入るように、件数で文字を一段小さくする
   val labelTypography =
     if (requests.size > 2) Typography.LABEL_SMALL else Typography.LABEL_MEDIUM
 
   fun requestButton(request: RequestParams) = textButton(
-    onClick = requestClickableFactory(request),
+    onClick = requestClickable(request),
     labelContent = {
       text(
         request.title.layoutString,

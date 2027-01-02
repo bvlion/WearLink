@@ -26,7 +26,7 @@ private const val OPEN_MAIN_ACTIVITY_CLICKABLE_ID = "openMainActivity"
 
 internal fun MaterialScope.linkTileLayout(
   context: Context,
-  state: LinkTileState,
+  requests: List<RequestParams>,
 ): LayoutElementBuilders.LayoutElement =
   primaryLayout(
     titleSlot = {
@@ -39,7 +39,7 @@ internal fun MaterialScope.linkTileLayout(
       )
     },
     mainSlot = {
-      linkContentLayout(context, state.requests) { requestParams ->
+      requestButtonsLayout(context, requests) { requestParams ->
         launchClickable(requestParams.title, ClickAction.requestExecute(context, requestParams))
       }
     },
@@ -85,7 +85,7 @@ private fun linkTilePreviewData(context: Context, titles: List<String>) =
           allowDynamicTheme = false,
           defaultColorScheme = tileColorScheme,
         ) {
-          linkTileLayout(context, LinkTileState(requests))
+          linkTileLayout(context, requests)
         }
       ).build()
     }

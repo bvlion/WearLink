@@ -11,9 +11,9 @@ import androidx.wear.tiles.TileBuilders
 import info.bvlion.wearlink.wear.R
 import info.bvlion.wearlink.data.AppConstants
 import info.bvlion.wearlink.data.AppDataStore
+import info.bvlion.wearlink.data.RequestParams
 import info.bvlion.wearlink.data.RequestParams.Companion.parseRequestParams
 import info.bvlion.wearlink.request.WearMobileConnector
-import info.bvlion.wearlink.tile.LinkTileState
 import info.bvlion.wearlink.tile.linkTileLayout
 import info.bvlion.wearlink.toast.ToastActivity
 import info.bvlion.wearlink.ui.theme.tileColorScheme
@@ -38,44 +38,15 @@ class MainTileService : Material3TileService(
     requestParams: RequestBuilders.TileRequest
   ): TileBuilders.Tile {
     when (requestParams.currentState.lastClickableId) {
-      AppConstants.SYNC_STORE_DATA -> {
-        AppConstants.startMobileActivity(
-          this@MainTileService,
-          "wearlink://sync",
-          {
-            scope.launch {
-              delay(500)
-              WearMobileConnector(this@MainTileService)
-                .sendMessageToMobile(
-                  WearMobileConnector.MOBILE_REQUEST_SYNC_PATH,
-                  successProcess = {
-                    startActivity(
-                      Intent(this@MainTileService, ToastActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        .putExtra(ToastActivity.EXTRA_TOAST_MESSAGE, getString(R.string.tiles_toast_synced))
-                    )
-                  }
-                ) {
-                  showSyncFailedToast()
-                }
-            }
-          }
-        ) {
-          showSyncFailedToast()
-        }
-      }
+      AppConstants.SYNC_STORE_DATA -> requestSyncToPhone()
     }
 
-    val requests = dataStore.getSavedRequest.first()
-      ?.takeIf { it.isNotEmpty() }
-      ?.parseRequestParams()
-      ?.filter { it.watchSync }
-      ?: listOf()
+    val requests = loadWatchRequests()
 
     return TileBuilders.Tile.Builder()
       .setTileTimeline(
         TimelineBuilders.Timeline.fromLayoutElement(
-          linkTileLayout(this@MainTileService, LinkTileState(requests))
+          linkTileLayout(this@MainTileService, requests)
         )
       )
       .build()
@@ -86,11 +57,37 @@ class MainTileService : Material3TileService(
     super.onDestroy()
   }
 
-  private fun showSyncFailedToast() =
+  private fun requestSyncToPhone() {
+    AppConstants.startMobileActivity(
+      this,
+      "wearlink://sync",
+      successProcess = {
+        scope.launch {
+          delay(500)
+          WearMobileConnector(this@MainTileService)
+            .sendMessageToMobile(
+              WearMobileConnector.MOBILE_REQUEST_SYNC_PATH,
+              successProcess = { showToast(R.string.tiles_toast_synced) },
+              errorProcess = { showToast(R.string.tiles_toast_sync_failed) },
+            )
+        }
+      },
+      errorProcess = { showToast(R.string.tiles_toast_sync_failed) },
+    )
+  }
+
+  private suspend fun loadWatchRequests(): List<RequestParams> =
+    dataStore.getSavedRequest.first()
+      ?.takeIf { it.isNotEmpty() }
+      ?.parseRequestParams()
+      ?.filter { it.watchSync }
+      ?: listOf()
+
+  private fun showToast(messageResId: Int) =
     startActivity(
       Intent(this, ToastActivity::class.java)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        .putExtra(ToastActivity.EXTRA_TOAST_MESSAGE, getString(R.string.tiles_toast_sync_failed))
+        .putExtra(ToastActivity.EXTRA_TOAST_MESSAGE, getString(messageResId))
     )
 
   companion object {
