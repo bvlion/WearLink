@@ -22,7 +22,7 @@ internal fun MaterialScope.requestButtonsLayout(
   requestClickable: (RequestParams) -> ModifiersBuilders.Clickable,
 ): LayoutElementBuilders.LayoutElement {
   // 3・4件はボタンの幅が半分になり、縦に2つ並ぶボタンは高さも半分になる（3件の右側は高さが全体のまま）。
-  // 半分の高さのボタンにも2行入るように、件数で文字を一段小さくする
+  // 幅も高さも半分のボタンに2行入るように、3件以上は文字を一段小さくする
   val labelTypography =
     if (requests.size > 2) Typography.LABEL_SMALL else Typography.LABEL_MEDIUM
 
